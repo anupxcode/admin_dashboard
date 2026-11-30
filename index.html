@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GlobalPath — অ্যাডমিন ড্যাশবোর্ড</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4EFE6;--card:#FFFBF4;--ink:#14213D;--text:#14213D;--muted:#7C8497;--line:#E8E0D2;--hover:#F1EADD;
+  --brand:#E76F51;--teal:#2A9D8F;--side-text:rgba(255,255,255,.7);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0D1526;--card:#152038;--ink:#0A1222;--text:#F4EFE6;--muted:#8E9AB3;--line:#24304A;--hover:#1B2842;--brand:#F08A6B;--teal:#4FBFB1}
+}
+:root[data-theme="dark"]{--bg:#0D1526;--card:#152038;--ink:#0A1222;--text:#F4EFE6;--muted:#8E9AB3;--line:#24304A;--hover:#1B2842;--brand:#F08A6B;--teal:#4FBFB1}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{background:var(--ink);padding:26px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;color:#fff}
+.logo{display:flex;align-items:center;gap:12px;padding:0 10px 26px}
+.logo .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--brand),var(--teal));display:grid;place-items:center;font-size:20px}
+.logo b{display:block;font-family:'DM Serif Display',serif;font-weight:400;font-size:21px;letter-spacing:.3px}
+.logo small{color:var(--side-text);font-size:12px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--side-text);font-weight:500;cursor:pointer;transition:.2s}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(231,111,81,.35)}
+.side-foot{margin-top:auto;padding:16px;border-radius:16px;background:rgba(255,255,255,.06);color:var(--side-text);font-size:12px}
+.side-foot b{display:block;color:#fff;font-size:13px;margin-bottom:2px}
+.main{padding:28px 34px;min-width:0}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.menu-btn{display:none}
+.search{flex:1;min-width:0;max-width:440px;position:relative}
+.search::before{content:"⌕";position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted)}
+.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit;outline:none}
+.search input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(231,111,81,.15)}
+.icon-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;position:relative;font-size:17px;display:grid;place-items:center;color:var(--text);flex-shrink:0}
+.dot{position:absolute;top:-6px;right:-6px;background:var(--brand);color:#fff;font-size:10px;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+.profile{display:flex;align-items:center;gap:12px;margin-left:auto}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.who b{display:block;font-size:14px}
+.who small{color:var(--muted)}
+h1{font-family:'DM Serif Display','Hind Siliguri',serif;font-weight:400;font-size:34px;line-height:1.15}
+.sub{color:var(--muted);margin:6px 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}
+.card h2{font-size:16px;font-weight:600;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h2 small{color:var(--muted);font-weight:400;font-size:13px}
+.grid-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:24px}
+.stat{position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-34px;top:-34px;width:118px;height:118px;border-radius:50%;background:var(--brand);opacity:.07}
+.stat .ico{width:46px;height:46px;border-radius:14px;background:var(--hover);display:grid;place-items:center;font-size:21px;margin-bottom:16px}
+.stat .lbl{color:var(--muted)}
+.stat .val{font-family:'DM Serif Display','Hind Siliguri',serif;font-size:30px;margin:6px 0 8px;line-height:1.1}
+.note{font-size:12px;color:var(--muted)}
+.note.up{color:var(--teal);font-weight:600}
+.split{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:24px}
+.chart-wrap{position:relative;padding-bottom:26px}
+.chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.gl line{stroke:var(--line);stroke-dasharray:4 6}
+.ln{fill:none;stroke:var(--teal);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pt{fill:var(--card);stroke:var(--teal);stroke-width:2.5}
+.pt-last{fill:var(--brand);stroke:var(--card);stroke-width:3}
+.axis{position:absolute;left:0;right:0;bottom:0;height:20px;font-size:12px;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.list{list-style:none;display:flex;flex-direction:column;gap:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rank{width:30px;height:30px;border-radius:10px;background:var(--hover);display:grid;place-items:center;font-size:12px;font-weight:600;flex-shrink:0}
+.muted{color:var(--muted);font-size:12px}
+.danger{color:var(--brand);font-weight:700}
+.meter{height:7px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:7px}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:7px}
+.meter i.low{background:var(--brand)} 
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:12px;border-bottom:1px solid var(--line)}
+td{padding:15px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.items{font-size:13px;line-height:1.7}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.Pending{background:rgba(233,162,59,.18);color:#C98A1B}
+.Processing{background:rgba(91,130,200,.18);color:#5B82C8}
+.Delivered{background:rgba(42,157,143,.18);color:var(--teal)}
+.Cancelled{background:rgba(231,111,81,.18);color:var(--brand)}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover td{background:var(--hover)}
+.dlg{display:none;position:fixed;inset:0;background:rgba(5,10,20,.55);z-index:30;align-items:center;justify-content:center;padding:16px}
+.dlg.show{display:flex}
+.dlg-box{background:var(--card);border:1px solid var(--line);border-radius:20px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+.dlg-head h3{font-family:'DM Serif Display','Hind Siliguri',serif;font-weight:400;font-size:26px;margin-top:4px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:12px 14px;margin-bottom:20px;font-size:14px}
+.kv span{color:var(--muted)}
+.dlg-items{border-top:1px solid var(--line);padding-top:14px;margin-bottom:20px}
+.line-item{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.dlg-total{display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:1px dashed var(--line);padding-top:12px;margin-top:8px}
+.btn{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--hover);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.btn.on{background:var(--brand);color:#fff;border-color:transparent}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.country{cursor:pointer;position:relative;isolation:isolate;transition:transform .25s ease,box-shadow .3s ease}
+.country::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(135deg,#E76F51,#E9A23B,#2A9D8F,#5B82C8,#9B7EDE);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s ease;pointer-events:none;z-index:-1}
+.country:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(42,157,143,.22)}
+.country:hover::before{opacity:1}
+.country:active{transform:translateY(-2px) scale(.99)}
+.country:hover .flag{background:linear-gradient(135deg,#E76F51,#9B7EDE);color:#fff}
+.country:hover .mix{box-shadow:0 0 0 3px rgba(42,157,143,.15)}
+.c-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.flag{min-width:50px;height:50px;padding:0 8px;border-radius:14px;background:var(--hover);display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.5px;color:var(--brand)}
+.c-rev{font-family:'DM Serif Display','Hind Siliguri',serif;font-size:26px;margin-bottom:14px;width:fit-content;background:linear-gradient(90deg,#E76F51,#E9A23B 40%,#2A9D8F 75%,#5B82C8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mix{display:flex;height:10px;border-radius:10px;overflow:hidden;margin-bottom:14px;background:var(--line)}
+.mix i{display:block;height:100%}
+.country .muted{font-size:12px}
+.country > .muted:last-child::after{content:' · বিস্তারিত দেখুন →';color:transparent;transition:color .3s ease}
+.country:hover > .muted:last-child::after{color:#2A9D8F}
+.code{display:inline-block;min-width:34px;padding:3px 7px;border-radius:7px;background:var(--hover);color:var(--brand);font-size:11px;font-weight:700;text-align:center;letter-spacing:.5px}
+.tot td{font-weight:700;border-top:1px dashed var(--line);border-bottom:0}
+.grand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:22px 26px;border-radius:20px;background:var(--ink);color:#fff;font-size:16px}
+.grand b{font-family:'DM Serif Display','Hind Siliguri',serif;font-weight:400;font-size:30px;color:#F4A58A}
+
+body[data-view='customers'] .nav a.active{background:#FFFFFF;color:#1D4ED8;box-shadow:none}
+body[data-view='customers'] .nav a:hover{background:rgba(255,255,255,.15);color:#FFFFFF}
+.who-cell{display:flex;align-items:center;gap:12px}
+.c-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.fl{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.fl-done{background:rgba(42,157,143,.18);color:var(--teal)}
+.fl-pending{background:rgba(233,162,59,.18);color:#C98A1B}
+body[data-view='customers'] .sidebar{display:none}
+body[data-view='customers'] .app{grid-template-columns:1fr}
+body[data-view='customers'] .menu-btn{display:none}
+.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
+.back:hover{background:var(--ink);color:#FFFFFF}
+.set-layout{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+.set-tabs{padding:10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:16px}
+.stab{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:0;background:none;color:var(--text);cursor:pointer;text-align:left;font:inherit;transition:background .2s}
+.stab:hover{background:var(--hover)}
+.stab span{width:40px;height:40px;border-radius:12px;background:var(--hover);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.stab b{display:block;font-size:14px}
+.stab small{color:var(--muted);font-size:12px}
+.stab.active{background:var(--ink);color:#fff}
+.stab.active small{color:rgba(255,255,255,.7)}
+.stab.active span{background:rgba(255,255,255,.12)}
+.set-panel{padding:28px;min-width:0}
+.pane-head{margin-bottom:22px}
+.pane-head h2{font-size:20px;margin-bottom:4px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted);min-width:0}
+.field.full{grid-column:1/-1}
+.field input,.field select{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(231,111,81,.15)}
+.hint{font-size:12px}
+.avatar-row{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.avatar-row p{margin:2px 0}
+.avatar.big{width:76px;height:76px;font-size:26px}
+.tg-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tg-row b{display:block;font-size:14px}
+.tg-row small{display:block;margin-top:2px}
+.switch{appearance:none;width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .25s}
+.switch:checked{background:linear-gradient(135deg,var(--brand),var(--teal))}
+.switch:checked::after{transform:translateX(20px)}
+.theme-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.topt{position:relative;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.topt input{position:absolute;opacity:0;pointer-events:none}
+.prev{height:96px;border-radius:14px;border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;justify-content:center;gap:8px;transition:box-shadow .2s,transform .2s}
+.prev i{display:block;height:14px;border-radius:6px}
+.topt:hover .prev{transform:translateY(-2px)}
+.topt input:checked ~ .prev{box-shadow:0 0 0 2px var(--brand)}
+.set-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.danger-row{margin-top:18px;padding:16px;border-radius:14px;border:1px dashed var(--brand);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);font-weight:600;opacity:0;transform:translateY(16px);pointer-events:none;transition:.3s ease;z-index:40}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:var(--brand)}
+@media (max-width:900px){.set-layout{grid-template-columns:1fr}.set-tabs{position:static;flex-direction:row;overflow-x:auto}.stab{min-width:200px}.fgrid{grid-template-columns:1fr}}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
+.overlay.show{display:block}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:0;left:0;width:260px;height:100%;transform:translateX(-100%);transition:transform .25s;z-index:20}
+  .sidebar.open{transform:none}
+  .menu-btn{display:grid}
+  .main{padding:16px}
+  .split{grid-template-columns:1fr}
+  .who{display:none}
+}
+@media (max-width:600px){
+  .topbar{gap:8px}
+  .icon-btn,.avatar{width:38px;height:38px}
+  h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">✈️</div><div><b>GlobalPath</b><small>Admin Panel</small></div></div>
+    <nav class="nav">
+      <a class="active" data-view='dashboard'>🏠 Dashboard</a>
+      <a data-view='orders'>🧾 Orders</a>
+      <a data-view='products'>🎓 Products</a>
+      <a data-view='customers'>👥 Customers</a>
+      <a data-view='settings'>⚙️ Settings</a>
+    </nav>
+    <div class="side-foot"><b>এই মাসের লক্ষ্য</b>৭৬% সম্পন্ন<div class="meter" style="background:rgba(255,255,255,.12)"><i style="width:76%"></i></div></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="মেনু">☰</button>
+      <div class="search"><input id="search" type="search" placeholder="আবেদন, স্টুডেন্ট বা দেশ খুঁজুন…"></div>
+      <div class="profile">
+        <button class="icon-btn" id="theme" title="ডার্ক মোড">🌙</button>
+        <button class="icon-btn" title="নোটিফিকেশন">🔔<span class="dot">৫</span></button>
+        <div class="avatar">শা</div>
+        <div class="who"><b>শাহীন আক্তার</b><small>Head Counselor</small></div>
+      </div>
+    </header>
+
+    <div id='dashView'><h1>স্বাগতম, শাহীন 👋</h1>
+    <p class="sub" id="today"></p>
+
+    <section class="grid-stats" id="stats"></section>
+
+    <section class="split">
+      <div class="card">
+        <h2>সাপ্তাহিক সার্ভিস ফি <small id="weekTotal"></small></h2>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 600 220" id="svg"></svg>
+          <div class="axis" id="axis"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>জনপ্রিয় গন্তব্য <small>এই মাস</small></h2>
+        <ul class="list" id="dest"></ul>
+        <h2 style="margin-top:28px">কম আছে ⚠️ <small>ভাউচার / ফর্ম</small></h2>
+        <ul class="list" id="stock"></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>সাম্প্রতিক আবেদন <small id="ordSum"></small></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>আবেদন</th><th>স্টুডেন্ট</th><th>আইটেম ও দাম</th><th>মোট ফি</th><th>সময়</th><th>স্ট্যাটাস</th></tr></thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+    <section id='setView' style='display:none'>
+      <h1>Settings</h1>
+      <p class='sub'>অ্যাকাউন্ট, প্রতিষ্ঠান ও পছন্দসমূহ এখান থেকে ঠিক করুন</p>
+      <div class='set-layout'>
+        <nav class='card set-tabs'>
+          <button class='stab active' data-tab='profile'><span>👤</span><div><b>প্রোফাইল</b><small>নাম ও যোগাযোগ</small></div></button>
+          <button class='stab' data-tab='org'><span>🏢</span><div><b>প্রতিষ্ঠান</b><small>ঠিকানা ও অফিস সময়</small></div></button>
+          <button class='stab' data-tab='notify'><span>🔔</span><div><b>নোটিফিকেশন</b><small>কখন জানাবে</small></div></button>
+          <button class='stab' data-tab='theme'><span>🎨</span><div><b>থিম</b><small>লাইট, ডার্ক বা সিস্টেম</small></div></button>
+          <button class='stab' data-tab='security'><span>🔒</span><div><b>নিরাপত্তা</b><small>পাসওয়ার্ড ও লগইন</small></div></button>
+        </nav>
+        <form class='card set-panel' id='setForm' autocomplete='off'>
+          <div class='pane' data-pane='profile'>
+            <div class='pane-head'><h2>প্রোফাইল</h2><p class='muted'>আপনার ব্যক্তিগত তথ্য</p></div>
+            <div class='avatar-row'><div class='avatar big'>শা</div><div><b>প্রোফাইল ছবি</b><p class='muted'>JPG বা PNG, সর্বোচ্চ ২ MB</p><button type='button' class='btn' id='photoBtn' style='margin-top:8px'>ছবি বদলান</button></div></div>
+            <div class='fgrid'>
+              <label class='field'><span>পূর্ণ নাম</span><input name='fullname' value='শাহীন আক্তার'></label>
+              <label class='field'><span>পদবী</span><input name='role' value='Head Counselor'></label>
+              <label class='field'><span>ইমেইল</span><input type='email' name='email' value='shaheen@globalpath.com'></label>
+              <label class='field'><span>মোবাইল</span><input name='phone' value='+880 1712-345678'></label>
+            </div>
+          </div>
+          <div class='pane' data-pane='org' hidden>
+            <div class='pane-head'><h2>প্রতিষ্ঠান</h2><p class='muted'>কোম্পানির তথ্য ও অফিস সময়</p></div>
+            <div class='fgrid'>
+              <label class='field'><span>প্রতিষ্ঠানের নাম</span><input value='GlobalPath Education Consultancy'></label>
+              <label class='field'><span>হটলাইন</span><input value='+880 1712-000111'></label>
+              <label class='field full'><span>ঠিকানা</span><input value='House 12, Road 7, Dhanmondi, Dhaka 1205'></label>
+              <label class='field'><span>কার্যদিবস</span><select><option>শনি – বৃহস্পতি</option><option>সপ্তাহের সাতদিন</option></select></label>
+              <label class='field'><span>অফিস সময়</span><select><option>সকাল ৯টা – রাত ৮টা</option><option>সকাল ১০টা – সন্ধ্যা ৭টা</option></select></label>
+            </div>
+          </div>
+          <div class='pane' data-pane='notify' hidden>
+            <div class='pane-head'><h2>নোটিফিকেশন</h2><p class='muted'>কোন ঘটনায় আপনাকে জানানো হবে</p></div>
+            <div class='tg-row'><div><b>নতুন আবেদন</b><small class='muted'>প্রতিটি নতুন আবেদনে জানাবে</small></div><input type='checkbox' class='switch' checked></div>
+            <div class='tg-row'><div><b>পেমেন্ট পাওয়া গেলে</b><small class='muted'>ফি জমা হলে সাথে সাথে</small></div><input type='checkbox' class='switch' checked></div>
+            <div class='tg-row'><div><b>ফ্লাইটের রিমাইন্ডার</b><small class='muted'>ফ্লাইটের ৭ দিন আগে</small></div><input type='checkbox' class='switch' checked></div>
+            <div class='tg-row'><div><b>ডকুমেন্ট বাকি থাকলে</b><small class='muted'>স্টুডেন্টের ডকুমেন্ট অসম্পূর্ণ হলে</small></div><input type='checkbox' class='switch' checked></div>
+            <div class='tg-row'><div><b>কম স্টকে সতর্কতা</b><small class='muted'>ভাউচার বা ফর্ম সীমার নিচে নামলে</small></div><input type='checkbox' class='switch'></div>
+            <div class='tg-row'><div><b>সাপ্তাহিক রিপোর্ট ইমেইলে</b><small class='muted'>প্রতি রবিবার সকালে</small></div><input type='checkbox' class='switch'></div>
+          </div>
+          <div class='pane' data-pane='theme' hidden>
+            <div class='pane-head'><h2>থিম</h2><p class='muted'>ড্যাশবোর্ডের চেহারা বেছে নিন</p></div>
+            <div class='theme-opts'>
+              <label class='topt'><input type='radio' name='theme' value='light'><div class='prev' style='background:#F4EFE6'><i style='background:#14213D;width:60%'></i><i style='background:#E76F51;width:35%'></i><i style='background:#2A9D8F;width:80%'></i></div><b>লাইট</b></label>
+              <label class='topt'><input type='radio' name='theme' value='dark'><div class='prev' style='background:#0D1526'><i style='background:#152038;width:60%'></i><i style='background:#F08A6B;width:35%'></i><i style='background:#4FBFB1;width:80%'></i></div><b>ডার্ক</b></label>
+              <label class='topt'><input type='radio' name='theme' value='system' checked><div class='prev' style='background:linear-gradient(90deg,#F4EFE6 50%,#0D1526 50%)'><i style='background:#E76F51;width:60%'></i><i style='background:#2A9D8F;width:35%'></i><i style='background:#9B7EDE;width:80%'></i></div><b>সিস্টেম</b></label>
+            </div>
+          </div>
+          <div class='pane' data-pane='security' hidden>
+            <div class='pane-head'><h2>নিরাপত্তা</h2><p class='muted'>পাসওয়ার্ড ও লগইন সুরক্ষা</p></div>
+            <div class='fgrid'>
+              <label class='field full'><span>বর্তমান পাসওয়ার্ড</span><input type='password' name='currpass'></label>
+              <label class='field'><span>নতুন পাসওয়ার্ড</span><input type='password' name='newpass'><small class='hint'>কমপক্ষে ৮ অক্ষর</small></label>
+              <label class='field'><span>নিশ্চিত করুন</span><input type='password' name='confirmpass'></label>
+              <label class='field full'><span>সেশন শেষ হবে</span><select><option>৩০ মিনিট পর</option><option>১ ঘণ্টা পর</option><option>৪ ঘণ্টা পর</option></select></label>
+            </div>
+            <div class='tg-row' style='margin-top:12px'><div><b>টু-স্টেপ ভেরিফিকেশন</b><small class='muted'>লগইনের সময় OTP লাগবে</small></div><input type='checkbox' class='switch' checked></div>
+            <div class='danger-row'><div><b>সব ডিভাইস থেকে লগআউট</b><small class='muted'>বর্তমান ডিভাইস ছাড়া বাকি সব সেশন বন্ধ হবে</small></div><button type='button' class='btn' id='logoutAll'>লগআউট করুন</button></div>
+          </div>
+          <div class='set-foot'>
+            <span id='dirty' class='muted'>সব পরিবর্তন সংরক্ষিত</span>
+            <div class='btn-row'><button type='button' class='btn' id='resetBtn'>বাতিল</button><button type='submit' class='btn on'>সংরক্ষণ করুন</button></div>
+          </div>
+        </form>
+      </div>
+      <div class='toast' id='toast'></div>
+    </section>
+    <section id='custView' style='display:none'>
+      <button class='back' data-go='dashboard'>← ড্যাশবোর্ডে ফিরুন</button>
+      <h1>Customers</h1>
+      <p class='sub'>আপনার শিক্ষার্থীদের ফ্লাইট স্ট্যাটাস</p>
+      <section class='grid-stats' id='cStats'></section>
+      <section class='card'>
+        <div class='table-wrap'><table>
+          <thead><tr><th>নাম</th><th>দেশ ও প্রোগ্রাম</th><th>ফ্লাইটের তারিখ</th><th>ফ্লাইট</th><th>সার্ভিস ফি</th></tr></thead>
+          <tbody id='cust'></tbody>
+          <tfoot><tr class='tot'><td colspan='4'>সর্বমোট</td><td id='custTot'></td></tr></tfoot>
+        </table></div>
+      </section>
+    </section>
+    <section id='ordView' style='display:none'>
+      <h1>Orders</h1>
+      <p class='sub'>কতজন কোন দেশে যাচ্ছে এবং মোট কত আয় হলো</p>
+      <section class='grid-stats' id='oStats'></section>
+      <section class='card' style='margin-bottom:24px'>
+        <h2>দেশ অনুযায়ী যাত্রী ও আয় <small>সব দেশ</small></h2>
+        <div class='table-wrap'><table>
+          <thead><tr><th>দেশ</th><th>প্রধান প্রোগ্রাম</th><th>যাত্রী</th><th>আয়</th><th>শেয়ার</th></tr></thead>
+          <tbody id='cTable'></tbody>
+          <tfoot><tr class='tot'><td colspan='2'>সর্বমোট</td><td id='cTotStu'></td><td id='cTotRev'></td><td></td></tr></tfoot>
+        </table></div>
+      </section>
+      <section class='card'>
+        <h2>সাম্প্রতিক আবেদন <small>বিস্তারিত তালিকা</small></h2>
+        <div class='table-wrap'><table>
+          <thead><tr><th>আবেদন</th><th>স্টুডেন্ট</th><th>আইটেম ও দাম</th><th>মোট ফি</th><th>সময়</th><th>স্ট্যাটাস</th></tr></thead>
+          <tbody id='ordersAll'></tbody>
+          <tfoot><tr class='tot'><td colspan='3'>বাতিল বাদে মোট</td><td id='ordTot'></td><td colspan='2'></td></tr></tfoot>
+        </table></div>
+      </section>
+      <div class='grand'><span>সর্বমোট আয়</span><b id='grandRev'></b></div>
+    </section>
+    <section id='prodView' style='display:none'>
+      <h1>Products</h1>
+      <p class='sub'>কোন দেশে কোন সার্ভিসে কত বিনিয়োগ হয়েছে</p>
+      <section class='grid-stats' id='pStats'></section>
+      <section class='p-grid' id='pGrid'></section>
+    </section>
+  </main>
+</div>
+
+<div class='dlg' id='dlg'>
+  <div class='dlg-box'>
+    <div class='dlg-head'>
+      <div><small class='muted' id='dlgId'></small><h3 id='dlgName'></h3></div>
+      <button class='icon-btn' id='dlgClose' aria-label='বন্ধ করুন'>✕</button>
+    </div>
+    <div id='dlgBody'></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const bn = s => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const toEn = s => s.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  const money = n => '৳' + bn(n.toLocaleString('en-IN'));
+
+  // Stats
+  const stats = [
+    {icon:'💼', label:'আজকের আয়', value: money(185500), note:'↑ ১৮% গতকালের চেয়ে', up:true},
+    {icon:'📝', label:'মোট আবেদন', value: bn(264), note:'↑ ১২টি নতুন আজ', up:true},
+    {icon:'🎓', label:'নতুন স্টুডেন্ট', value: bn(38), note:'↑ ৭ জন এই সপ্তাহে', up:true},
+    {icon:'⏳', label:'পেন্ডিং আবেদন', value: bn(21), note:'১১টি ডকুমেন্ট বাকি'},
+  ];
+  $('stats').innerHTML = stats.map(s => `
+    <div class="card stat">
+      <div class="ico">${s.icon}</div>
+      <div class="lbl">${s.label}</div>
+      <div class="val">${s.value}</div>
+      <div class="note ${s.up ? 'up' : ''}">${s.note}</div>
+    </div>`).join('');
+
+  // Weekly chart (smooth area line, SVG)
+  const days = [['মঙ্গ',42000],['বুধ',58500],['বৃহ',51200],['শুক্র',73400],['শনি',96800],['রবি',88200],['সোম',185500]];
+  const max = Math.max(...days.map(d => d[1]));
+  $('weekTotal').textContent = money(days.reduce((a, d) => a + d[1], 0));
+  const W = 600, H = 220, PAD = 20, base = H - 30;
+  const pts = days.map(([label, v], i) => ({
+    label, v,
+    x: PAD + i * (W - 2 * PAD) / (days.length - 1),
+    y: base - (v / max) * (base - 30)
+  }));
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+  const area = `${line} L${pts[pts.length - 1].x} ${base} L${pts[0].x} ${base} Z`;
+  const grid = [0, 1, 2, 3].map(k => {
+    const y = 30 + k * (base - 30) / 3;
+    return `<line x1="0" x2="${W}" y1="${y}" y2="${y}"/>`;
+  }).join('');
+  const dots = pts.map((p, i) => {
+    const last = i === pts.length - 1;
+    return `<circle class="${last ? 'pt-last' : 'pt'}" cx="${p.x}" cy="${p.y}" r="${last ? 7 : 5}"><title>${p.label}: ${money(p.v)}</title></circle>`;
+  }).join('');
+  $('svg').innerHTML = `
+    <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A9D8F" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#2A9D8F" stop-opacity="0"/>
+    </linearGradient></defs>
+    <g class="gl">${grid}</g>
+    <path d="${area}" fill="url(#gA)"/>
+    <path class="ln" d="${line}"/>${dots}`;
+  $('axis').innerHTML = pts.map(p => `<span style="left:${(p.x / W * 100).toFixed(2)}%">${p.label}</span>`).join('');
+
+  // Popular destinations
+  const dest = [['🇬🇧','UK',84],['🇨🇦','Canada',61],['🇦🇺','Australia',47],['🇩🇪','Germany',36]];
+  const dmax = Math.max(...dest.map(d => d[2]));
+  $('dest').innerHTML = dest.map(([f, n, c], i) => `
+    <li class="row">
+      <div class="rank">${bn(i + 1)}</div>
+      <div style="flex:1"><b>${n}</b><div class="meter"><i style="width:${c / dmax * 100}%"></i></div></div>
+      <b>${bn(c)} জন</b>
+    </li>`).join('');
+
+  // Low stock
+  const stock = [
+    {n:'IELTS ভাউচার', q:3, u:'টি', min:10},
+    {n:'TOEFL ভাউচার', q:2, u:'টি', min:8},
+    {n:'ফাইল ফোল্ডার', q:4, u:'প্যাক', min:20},
+  ];
+  $('stock').innerHTML = stock.map(s => {
+    const low = s.q < s.min;
+    return `
+    <li>
+      <div class="row"><span>${s.n}</span><span class="${low ? 'danger' : ''}">${bn(s.q)} ${s.u} বাকি</span></div>
+      <div class="meter"><i class="${low ? 'low' : ''}" style="width:${Math.min(100, s.q / s.min * 100)}%"></i></div>
+    </li>`;
+  }).join('');
+
+  // Recent applications
+  const svc = {'কাউন্সেলিং':1500, 'SOP রিভিউ':4000, 'ভিসা ফাইলিং':8000, 'IELTS কোচিং':12000, 'ইউনি. আবেদন':2500};
+  const apps = [
+    {id:2611, name:'তাসনিম রহমান', dest:'🇬🇧 UK · MSc Data Science', items:'ইউনি. আবেদন ×৩, SOP রিভিউ ×১', time:'15:20', status:'Delivered'},
+    {id:2610, name:'ফারহান ইসলাম', dest:'🇨🇦 Canada · Software Engineering', items:'কাউন্সেলিং ×১, IELTS কোচিং ×১', time:'14:05', status:'Processing'},
+    {id:2609, name:'নাবিলা সুলতানা', dest:'🇦🇺 Australia · Nursing', items:'ভিসা ফাইলিং ×১, ইউনি. আবেদন ×২', time:'13:48', status:'Pending'},
+    {id:2608, name:'রাফি আহমেদ', dest:'🇩🇪 Germany · Mechanical Eng.', items:'ইউনি. আবেদন ×১, কাউন্সেলিং ×১', time:'12:30', status:'Cancelled'},
+    {id:2607, name:'মাহিয়া ইয়াসমিন', dest:'🇲🇾 Malaysia · MBA', items:'কাউন্সেলিং ×১, SOP রিভিউ ×১', time:'11:15', status:'Delivered'},
+    {id:2606, name:'ইমরান খান', dest:'🇬🇧 UK · MBA', items:'ভিসা ফাইলিং ×১, SOP রিভিউ ×১', time:'10:40', status:'Pending'},
+    {id:2605, name:'সাদিয়া হক', dest:'🇨🇦 Canada · Nursing', items:'IELTS কোচিং ×১, কাউন্সেলিং ×১', time:'10:02', status:'Delivered'},
+  ];
+  function breakdown(str) {
+    let total = 0;
+    const html = str.split(', ').map(part => {
+      const [n, q] = part.split(' ×');
+      const qty = Number(toEn(q));
+      const amt = (svc[n] || 0) * qty;
+      total += amt;
+      return `<div>${n} × ${bn(qty)} = ${money(amt)}</div>`;
+    }).join('');
+    return {html, total};
+  }
+  function renderApps(q = '') {
+    q = q.trim().toLowerCase();
+    const all = apps.map(a => ({...a, ...breakdown(a.items)}));
+    const billed = all.filter(a => a.status !== 'Cancelled').reduce((s, a) => s + a.total, 0);
+    $('ordSum').textContent = 'সর্বশেষ ' + bn(all.length) + 'টি · বাতিল বাদে মোট ' + money(billed);
+    const rows = all.filter(a => !q || a.name.toLowerCase().includes(q) || String(a.id).includes(q) || a.dest.toLowerCase().includes(q));
+    $('orders').innerHTML = rows.length ? rows.map(a => `
+      <tr>
+        <td data-id="${a.id}"><b>#GP-${bn(a.id)}</b></td>
+        <td><b>${a.name}</b><div class="muted">${noFlag(a.dest)}</div></td>
+        <td class="items">${a.html}</td>
+        <td><b>${money(a.total)}</b></td>
+        <td>${bn(a.time)}</td>
+        <td><span class="badge ${a.status}">${a.status}</span></td>
+      </tr>`).join('')
+    : `<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">কিছু পাওয়া যায়নি</td></tr>`;
+  }
+  renderApps();
+  $('search').addEventListener('input', e => renderApps(e.target.value));
+
+  // Order detail dialog
+  const dlg = $('dlg');
+  const STATUSES = ['Pending', 'Processing', 'Delivered', 'Cancelled'];
+  const NEXT = {
+    Pending: 'ডকুমেন্ট জমা বাকি, স্টুডেন্টের সাথে যোগাযোগ করুন',
+    Processing: 'ইউনিভার্সিটিতে আবেদন প্রক্রিয়াধীন',
+    Delivered: 'আবেদন জমা হয়েছে ও কাজ সম্পন্ন',
+    Cancelled: 'আবেদন বাতিল, প্রযোজ্য হলে ফি ফেরত দিন'
+  };
+  let openId = null;
+  function lines(str) {
+    return str.split(', ').map(part => {
+      const [n, q] = part.split(' ×');
+      const qty = Number(toEn(q));
+      return {n, qty, amt: (svc[n] || 0) * qty};
+    });
+  }
+  function openDlg(id) {
+    const a = apps.find(x => x.id === id);
+    if (!a) return;
+    openId = id;
+    const items = lines(a.items);
+    const total = items.reduce((s, l) => s + l.amt, 0);
+    $('dlgId').textContent = 'আবেদন #GP-' + bn(a.id);
+    $('dlgName').textContent = a.name;
+    $('dlgBody').innerHTML = `
+      <div class='kv'>
+        <span>দেশ ও প্রোগ্রাম</span><b>${noFlag(a.dest)}</b>
+        <span>সময়</span><b>${bn(a.time)}</b>
+        <span>স্ট্যাটাস</span><b><span class='badge ${a.status}'>${a.status}</span></b>
+        <span>পরবর্তী ধাপ</span><b>${NEXT[a.status]}</b>
+      </div>
+      <div class='dlg-items'>
+        <div class='muted' style='margin-bottom:6px'>সার্ভিস ও দাম</div>
+        ${items.map(l => `<div class='line-item'><span>${l.n} × ${bn(l.qty)}</span><b>${money(l.amt)}</b></div>`).join('')}
+        <div class='dlg-total'><span>মোট ফি</span><span>${money(total)}</span></div>
+      </div>
+      <div class='muted' style='margin-bottom:10px'>স্ট্যাটাস বদলান</div>
+      <div class='btn-row'>${STATUSES.map(s => `<button class='btn ${s === a.status ? 'on' : ''}' data-st='${s}'>${s}</button>`).join('')}</div>`;
+    dlg.classList.add('show');
+  }
+  $('dlgBody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-st]');
+    if (!btn || openId === null) return;
+    apps.find(x => x.id === openId).status = btn.dataset.st;
+    renderApps($('search').value);
+    openDlg(openId);
+  });
+  $('orders').addEventListener('click', e => {
+    const tr = e.target.closest('tr');
+    const cell = tr && tr.querySelector('[data-id]');
+    if (cell) openDlg(Number(cell.dataset.id));
+  });
+  const closeDlg = () => { dlg.classList.remove('show'); openId = null; };
+  $('dlgClose').addEventListener('click', closeDlg);
+  dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
+
+  // Products view
+  const SERVICES = Object.keys(svc);
+  const mixColors = ['#E76F51', '#2A9D8F', '#E9A23B', '#5B82C8', '#9B7EDE'];
+  const countries = [
+    {flag:'🇬🇧', name:'United Kingdom', students:84, programs:['MSc Data Science','MBA','MSc Finance'], cnt:{'কাউন্সেলিং':84,'SOP রিভিউ':60,'ভিসা ফাইলিং':52,'IELTS কোচিং':38,'ইউনি. আবেদন':150}},
+    {flag:'🇨🇦', name:'Canada', students:61, programs:['Software Engineering','Nursing','MBA'], cnt:{'কাউন্সেলিং':61,'SOP রিভিউ':44,'ভিসা ফাইলিং':40,'IELTS কোচিং':35,'ইউনি. আবেদন':120}},
+    {flag:'🇦🇺', name:'Australia', students:47, programs:['Nursing','IT & Cyber Security','Engineering'], cnt:{'কাউন্সেলিং':47,'SOP রিভিউ':30,'ভিসা ফাইলিং':33,'IELTS কোচিং':12,'ইউনি. আবেদন':90}},
+    {flag:'🇩🇪', name:'Germany', students:36, programs:['Mechanical Engineering','Computer Science'], cnt:{'কাউন্সেলিং':36,'SOP রিভিউ':20,'ভিসা ফাইলিং':22,'IELTS কোচিং':8,'ইউনি. আবেদন':55}},
+    {flag:'🇲🇾', name:'Malaysia', students:22, programs:['MBA','Hospitality Management'], cnt:{'কাউন্সেলিং':22,'SOP রিভিউ':14,'ভিসা ফাইলিং':12,'IELTS কোচিং':6,'ইউনি. আবেদন':30}},
+    {flag:'🇺🇸', name:'USA', students:18, programs:['MS Computer Science','MBA'], cnt:{'কাউন্সেলিং':18,'SOP রিভিউ':11,'ভিসা ফাইলিং':9,'IELTS কোচিং':5,'ইউনি. আবেদন':40}},
+    {flag:'🇳🇿', name:'New Zealand', students:9, programs:['Agriculture','Tourism Management'], cnt:{'কাউন্সেলিং':9,'SOP রিভিউ':5,'ভিসা ফাইলিং':4,'IELTS কোচিং':2,'ইউনি. আবেদন':14}}
+  ];
+  const revenueOf = c => SERVICES.reduce((s, k) => s + (c.cnt[k] || 0) * svc[k], 0);
+  const sorted = countries.map(c => ({...c, revenue: revenueOf(c)})).sort((a, b) => b.revenue - a.revenue);
+  const totalRev = sorted.reduce((s, c) => s + c.revenue, 0);
+  const totalStu = sorted.reduce((s, c) => s + c.students, 0);
+  function renderProducts() {
+    $('pStats').innerHTML = [
+      {icon:'🌍', label:'মোট দেশ', value: bn(sorted.length)},
+      {icon:'🎓', label:'মোট স্টুডেন্ট', value: bn(totalStu)},
+      {icon:'💰', label:'মোট সার্ভিস আয়', value: money(totalRev)}
+    ].map(s => `<div class='card stat'><div class='ico'>${s.icon}</div><div class='lbl'>${s.label}</div><div class='val'>${s.value}</div></div>`).join('');
+    $('pGrid').innerHTML = sorted.map((c, i) => `
+      <article class='card country' data-i='${i}'>
+        <div class='c-top'><span class='flag'>${codeOf(c.flag)}</span><div><b>${c.name}</b><div class='muted'>${bn(c.students)} জন স্টুডেন্ট</div></div></div>
+        <div class='c-rev'>${money(c.revenue)}</div>
+        <div class='mix'>${SERVICES.map((k, j) => `<i style='width:${((c.cnt[k] || 0) * svc[k] / c.revenue * 100).toFixed(1)}%;background:${mixColors[j]}' title='${k}'></i>`).join('')}</div>
+        <div class='muted'>প্রোগ্রাম: ${c.programs.slice(0, 2).join(', ')}</div>
+      </article>`).join('');
+  }
+  function openCountry(c) {
+    openId = null;
+    $('dlgId').textContent = 'দেশ · ' + bn(c.students) + ' জন স্টুডেন্ট';
+    $('dlgName').textContent = codeOf(c.flag) + ' · ' + c.name;
+    $('dlgBody').innerHTML = `
+      <div class='kv'>
+        <span>মোট আয়</span><b>${money(c.revenue)}</b>
+        <span>জনপ্রিয় প্রোগ্রাম</span><b>${c.programs.join(', ')}</b>
+      </div>
+      <div class='dlg-items'>
+        <div class='muted' style='margin-bottom:6px'>কোন সার্ভিসে কত বিনিয়োগ হয়েছে</div>
+        ${SERVICES.map(k => `<div class='line-item'><span>${k} × ${bn(c.cnt[k] || 0)}</span><b>${money((c.cnt[k] || 0) * svc[k])}</b></div>`).join('')}
+        <div class='dlg-total'><span>মোট</span><span>${money(c.revenue)}</span></div>
+      </div>`;
+    dlg.classList.add('show');
+  }
+  $('pGrid').addEventListener('click', e => {
+    const card = e.target.closest('.country');
+    if (card) openCountry(sorted[Number(card.dataset.i)]);
+  });
+  const dashView = $('dashView'), prodView = $('prodView');
+  function showView(v) {
+    const products = v === 'products';
+    dashView.style.display = products ? 'none' : '';
+    prodView.style.display = products ? '' : 'none';
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => showView(a.dataset.view || 'dashboard')));
+  renderProducts();
+
+  // Flag helpers: show ISO-style text codes instead of flag emoji (Windows shows flag emoji as letters)
+  function codeOf(f) {
+    const c = [...f].map(ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).join('');
+    return c === 'GB' ? 'UK' : c;
+  }
+  function noFlag(s) { return Array.from(s).filter(ch => { const c = ch.codePointAt(0); return c < 0x1F1E6 || c > 0x1F1FF; }).join('').trim(); }
+
+  // Orders view
+  const baseRender = renderApps;
+  renderApps = function (q = '') {
+    baseRender(q);
+    $('ordersAll').innerHTML = $('orders').innerHTML;
+    $('ordTot').textContent = money(apps.filter(a => a.status !== 'Cancelled').reduce((s, a) => s + breakdown(a.items).total, 0));
+  };
+  renderApps($('search').value);
+  $('ordersAll').addEventListener('click', e => {
+    const tr = e.target.closest('tr');
+    const cell = tr && tr.querySelector('[data-id]');
+    if (cell) openDlg(Number(cell.dataset.id));
+  });
+  $('oStats').innerHTML = [
+    {icon:'🧳', label:'মোট যাত্রী', value: bn(totalStu) + ' জন'},
+    {icon:'🌍', label:'মোট দেশ', value: bn(sorted.length)},
+    {icon:'💰', label:'মোট আয়', value: money(totalRev)}
+  ].map(s => `<div class='card stat'><div class='ico'>${s.icon}</div><div class='lbl'>${s.label}</div><div class='val'>${s.value}</div></div>`).join('');
+  $('cTable').innerHTML = sorted.map(c => `
+    <tr>
+      <td><span class='code'>${codeOf(c.flag)}</span> <b>${c.name}</b></td>
+      <td class='muted'>${c.programs.slice(0, 2).join(', ')}</td>
+      <td><b>${bn(c.students)} জন</b></td>
+      <td><b>${money(c.revenue)}</b></td>
+      <td style='min-width:150px'><div class='meter'><i style='width:${(c.revenue / sorted[0].revenue * 100).toFixed(1)}%'></i></div></td>
+    </tr>`).join('');
+  $('cTotStu').textContent = bn(totalStu) + ' জন';
+  $('cTotRev').textContent = money(totalRev);
+  $('grandRev').textContent = money(totalRev) + ' · ' + bn(totalStu) + ' জন';
+  const views = {dashboard: $('dashView'), products: $('prodView'), orders: $('ordView')};
+  showView = function (v) {
+    Object.keys(views).forEach(k => views[k].style.display = k === v ? '' : 'none');
+    window.scrollTo(0, 0);
+  };
+
+  // Customers view (blue & white)
+  const students = [
+    {name:'তাসনিম রহমান', country:'UK', program:'MSc Data Science', flight:'2027-01-15', done:true, fee:11500},
+    {name:'ফারহান ইসলাম', country:'Canada', program:'Software Engineering', flight:'2027-02-10', done:false, fee:13500},
+    {name:'নাবিলা সুলতানা', country:'Australia', program:'Nursing', flight:'2027-02-20', done:false, fee:13000},
+    {name:'মাহিয়া ইয়াসমিন', country:'Malaysia', program:'MBA', flight:'2027-01-05', done:true, fee:5500},
+    {name:'ইমরান খান', country:'UK', program:'MBA', flight:'2027-01-12', done:true, fee:12000},
+    {name:'সাদিয়া হক', country:'Canada', program:'Nursing', flight:'2027-02-01', done:true, fee:13500},
+    {name:'আরিফ হোসেন', country:'USA', program:'MS Computer Science', flight:'2027-01-25', done:true, fee:16000},
+    {name:'জান্নাতুল ফেরৌস', country:'Germany', program:'Mechanical Engineering', flight:'2027-02-18', done:false, fee:9500},
+    {name:'মেহেদী হাসান', country:'New Zealand', program:'Agriculture', flight:'2027-02-08', done:true, fee:8000},
+    {name:'শাকিলা আক্তার', country:'Australia', program:'Accounting', flight:'2027-03-03', done:false, fee:10000}
+  ];
+  const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'});
+  const doneN = students.filter(s => s.done).length;
+  $('cStats').innerHTML = [
+    {icon:'🎓', label:'মোট শিক্ষার্থী', value: bn(students.length) + ' জন'},
+    {icon:'✈️', label:'ফ্লাইট সম্পন্ন', value: bn(doneN) + ' জন'},
+    {icon:'🛫', label:'ফ্লাইট বাকি', value: bn(students.length - doneN) + ' জন'}
+  ].map(s => `<div class='card stat'><div class='ico'>${s.icon}</div><div class='lbl'>${s.label}</div><div class='val'>${s.value}</div></div>`).join('');
+  $('cust').innerHTML = students.map(s => `
+    <tr>
+      <td><div class='who-cell'><span class='c-av'>${s.name[0]}</span><b>${s.name}</b></div></td>
+      <td>${s.country} <span class='muted'>· ${s.program}</span></td>
+      <td>${fmtDate(s.flight)}</td>
+      <td><span class='fl ${s.done ? 'fl-done' : 'fl-pending'}'>${s.done ? 'Done' : 'Pending'}</span></td>
+      <td><b>${money(s.fee)}</b></td>
+    </tr>`).join('');
+  $('custTot').textContent = money(students.reduce((a, s) => a + s.fee, 0));
+  const custView = $('custView');
+  showView = function (v) {
+    const all = {dashboard: $('dashView'), products: $('prodView'), orders: $('ordView'), customers: custView, settings: $('setView')};
+    Object.keys(all).forEach(k => all[k].style.display = k === v ? '' : 'none');
+    document.body.dataset.view = v;
+    window.scrollTo(0, 0);
+  };
+
+  // Back / jump buttons
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.nav a').forEach(x => x.classList.toggle('active', x.dataset.view === b.dataset.go));
+    showView(b.dataset.go);
+  }));
+
+  // Settings view
+  const setForm = $('setForm');
+  let dirtyS = false, toastT;
+  function toast(msg, bad) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('bad', !!bad);
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+  function applyTheme(mode) {
+    const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('theme').textContent = dark ? '☀️' : '🌙';
+  }
+  function setDirty(v) {
+    dirtyS = v;
+    $('dirty').textContent = v ? 'অসংরক্ষিত পরিবর্তন আছে' : 'সব পরিবর্তন সংরক্ষিত';
+    $('dirty').style.color = v ? 'var(--brand)' : '';
+  }
+  document.querySelectorAll('.stab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.stab').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  }));
+  setForm.addEventListener('input', () => setDirty(true));
+  setForm.addEventListener('change', e => {
+    if (e.target.name === 'theme') applyTheme(e.target.value);
+    setDirty(true);
+  });
+  setForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = setForm;
+    if (f.newpass.value && !f.currpass.value) return toast('বর্তমান পাসওয়ার্ড দিন', true);
+    if (f.newpass.value && f.newpass.value.length < 8) return toast('নতুন পাসওয়ার্ড কমপক্ষে ৬অক্ষরের হতে হবে', true);
+    if (f.newpass.value !== f.confirmpass.value) return toast('নতুন পাসওয়ার্ড দুটি মিলছে না', true);
+    f.currpass.value = f.newpass.value = f.confirmpass.value = '';
+    setDirty(false);
+    toast('সেটিংস সংরক্ষিত হয়েছে ✓');
+  });
+  $('resetBtn').addEventListener('click', () => {
+    setForm.reset();
+    applyTheme(setForm.theme.value);
+    setDirty(false);
+    toast('আগের মান ফিরিয়ে আনা হয়েছে');
+  });
+  $('logoutAll').addEventListener('click', () => toast('সব ডিভাইস থেকে লগআউট করা হয়েছে'));
+  $('photoBtn').addEventListener('click', () => toast('ছবি বদলানোর অপশন শীঘ্র আসছে'));
+
+  // Date
+  $('today').textContent = new Date().toLocaleDateString('bn-BD', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  // Mobile sidebar
+  const sidebar = $('sidebar'), overlay = $('overlay');
+  const setSide = open => { sidebar.classList.toggle('open', open); overlay.classList.toggle('show', open); };
+  $('menuBtn').addEventListener('click', () => setSide(true));
+  overlay.addEventListener('click', () => setSide(false));
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => {
+    document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    setSide(false);
+  }));
+
+  // Dark mode
+  const root = document.documentElement;
+  root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const themeBtn = $('theme');
+  const paintTheme = () => themeBtn.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙';
+  paintTheme();
+  themeBtn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    paintTheme();
+  });
+})();
+</script>
+</body>
+</html>
